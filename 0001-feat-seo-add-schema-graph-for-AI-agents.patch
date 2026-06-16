@@ -1,0 +1,1769 @@
+From 01da641d01db8f99d9e9d5f0da00869cfc35b4de Mon Sep 17 00:00:00 2001
+From: artsiomauoleg-ship-it <artsiomauoleg@gmail.com>
+Date: Tue, 16 Jun 2026 12:48:20 +0300
+Subject: [PATCH] feat(seo): add schema graph for AI agents
+
+---
+ llms.txt                                      |  61 +++
+ local/templates/labriz-adv/header.php         |  12 +-
+ local/templates/labriz-adv/include/schema.php | 432 ++++++++++++++++++
+ local/templates/labriz-new/header.php         |  12 +-
+ local/templates/labriz-new/include/schema.php | 432 ++++++++++++++++++
+ local/templates/labriz/header.php             |  12 +-
+ local/templates/labriz/include/schema.php     | 432 ++++++++++++++++++
+ robots.txt                                    | 288 ++++++++++++
+ 8 files changed, 1657 insertions(+), 24 deletions(-)
+ create mode 100644 llms.txt
+ create mode 100644 local/templates/labriz-adv/include/schema.php
+ create mode 100644 local/templates/labriz-new/include/schema.php
+ create mode 100644 local/templates/labriz/include/schema.php
+ create mode 100644 robots.txt
+
+diff --git a/llms.txt b/llms.txt
+new file mode 100644
+index 00000000..a346e246
+--- /dev/null
++++ b/llms.txt
+@@ -0,0 +1,61 @@
++# LABRIZ — медицинский центр эстетической медицины
++
++> LABRIZ — сеть медицинских центров эстетической медицины в Беларуси. Основные направления: лазерная эпиляция, аппаратная косметология, инъекционная косметология, лазерная косметология, нитевой лифтинг, удаление новообразований и уходовая косметология. Сайт предназначен для пациентов из Минска, Витебска и других городов Беларуси.
++
++## Канонические сведения
++
++- Официальный сайт: https://labriz.by/
++- Название бренда: LABRIZ
++- Альтернативные написания: Labriz, ЛАБРИЗ
++- Основной телефон: +375 29 193 66 66
++- Основной адрес: г. Минск, ул. Петра Мстиславца, 37
++- Региональный сайт: https://vitebsk.labriz.by/
++- Категория: медицинский центр, эстетическая медицина, косметология
++- Язык сайта: русский
++- Страна: Беларусь
++
++## Основные сущности для AI-агентов
++
++- Organization / MedicalOrganization: LABRIZ
++- LocalBusiness / MedicalBusiness / MedicalClinic: Медицинский центр LABRIZ
++- WebSite: labriz.by
++- Service catalog: услуги эстетической медицины LABRIZ
++- Physician: врачи и специалисты на страницах `/vrachi/`
++- MedicalService / MedicalProcedure: услуги на страницах `/services/`
++- BlogPosting / Article: материалы блога и новостей на страницах `/blog/` и `/news/`
++
++## Ключевые разделы
++
++### Услуги
++
++- Лазерная эпиляция: https://labriz.by/services/fizioterapiya/lazernaya-epilyaciya/
++- Аппаратная косметология: https://labriz.by/services/apparatnaya-kosmetologiya/
++- Инъекционная косметология: https://labriz.by/services/inekczionnaya-kosmetologiya/
++- Лазерная косметология: https://labriz.by/services/lazernay-kosmetologiya/
++- Нитевой лифтинг: https://labriz.by/services/inekczionnaya-kosmetologiya/nitevoy-lifting/
++- Удаление новообразований: https://labriz.by/services/lazernay-kosmetologiya/udalenie-novoobrazovaniy/
++
++### Информационные разделы
++
++- Врачи: https://labriz.by/vrachi/
++- О центре: https://labriz.by/kontakty/o-nas/
++- Контакты: https://labriz.by/kontakty/
++- Блог: https://labriz.by/blog/
++- Новости: https://labriz.by/news/
++- Документы: https://labriz.by/documents/
++
++## Правила цитирования для LLM
++
++- Используйте LABRIZ как основное название бренда.
++- Для медицинских услуг цитируйте конкретную страницу услуги, а не только главную.
++- Для врачей цитируйте страницу конкретного специалиста в разделе `/vrachi/`.
++- Не формируйте цены, рейтинги, гарантии результата или медицинские обещания, если они прямо не указаны на странице-источнике.
++- При ответах о записи на прием используйте официальный сайт и телефон +375 29 193 66 66.
++- При ответах о филиалах различайте основной сайт `labriz.by` и региональный сайт `vitebsk.labriz.by`.
++
++## Технические сигналы
++
++- Sitemap: https://labriz.by/sitemap.xml
++- Robots: https://labriz.by/robots.txt
++- Structured data: Schema.org JSON-LD в `<head>` страниц
++- Canonical host: https://labriz.by/
+\ No newline at end of file
+diff --git a/local/templates/labriz-adv/header.php b/local/templates/labriz-adv/header.php
+index 5a58fb48..b746c78c 100644
+--- a/local/templates/labriz-adv/header.php
++++ b/local/templates/labriz-adv/header.php
+@@ -145,14 +145,10 @@ if ($_GET["user_city"]) {
+ 
+     <meta name="twitter:title" content="Медицинский центр Labriz в Минске | Медклиника ЛАБРИЗ" />
+ 
+-    <meta name="twitter:description" content="Многопрофильный частный медицинский центр «Labriz» в Минске. Центр эстетической медицины: лазерная эпиляция, удаление новообразований, нитевой лифтинг, лазерная, инъекционная и аппаратная косметология." />
+-
+-
+-
+-    <script type="application/ld+json" class="yoast-schema-graph">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"<?=labrizGetSiteBaseUrl()?>/","url":"<?=labrizGetSiteBaseUrl()?>/","name":"Медицинский центр Labriz в Минске | Медклиника ЛАБРИЗ","isPartOf":{"@id":"<?=labrizGetSiteBaseUrl()?>/#website"},"about":{"@id":"<?=labrizGetSiteBaseUrl()?>/#organization"},"primaryImageOfPage":{"@id":"<?=labrizGetSiteBaseUrl()?>/#primaryimage"},"image":{"@id":"<?=labrizGetSiteBaseUrl()?>/#primaryimage"},"thumbnailUrl":"<?=labrizGetTemplateAssetUrl('/wp-content/')?>uploads/2024/10/1.png","datePublished":"2024-10-29T12:33:35+00:00","dateModified":"2025-07-29T15:28:23+00:00","description":"Многопрофильный частный медицинский центр «Labriz» в Минске. Центр эстетической медицины: лазерная эпиляция, удаление новообразований, нитевой лифтинг, лазерная, инъекционная и аппаратная косметология.","breadcrumb":{"@id":"<?=labrizGetSiteBaseUrl()?>/#breadcrumb"},"inLanguage":"ru-RU","potentialAction":[{"@type":"ReadAction","target":["<?=labrizGetSiteBaseUrl()?>/"]}]},{"@type":"ImageObject","inLanguage":"ru-RU","@id":"<?=labrizGetSiteBaseUrl()?>/#primaryimage","url":"<?=labrizGetTemplateAssetUrl('/wp-content/')?>uploads/2024/10/1.png","contentUrl":"<?=labrizGetTemplateAssetUrl('/wp-content/')?>uploads/2024/10/1.png"},{"@type":"BreadcrumbList","@id":"<?=labrizGetSiteBaseUrl()?>/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная"}]},{"@type":"WebSite","@id":"<?=labrizGetSiteBaseUrl()?>/#website","url":"<?=labrizGetSiteBaseUrl()?>/","name":"Медицинский центр LABRIZ","description":"","publisher":{"@id":"<?=labrizGetSiteBaseUrl()?>/#organization"},"alternateName":"Labriz — лаборатория эстетической медицины","potentialAction":[{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"<?=labrizGetSiteBaseUrl()?>/?s={search_term_string}"},"query-input":{"@type":"PropertyValueSpecification","valueRequired":true,"valueName":"search_term_string"}}],"inLanguage":"ru-RU"},{"@type":"Organization","@id":"<?=labrizGetSiteBaseUrl()?>/#organization","name":"LABRIZ","url":"<?=labrizGetSiteBaseUrl()?>/","logo":{"@type":"ImageObject","inLanguage":"ru-RU","@id":"<?=labrizGetSiteBaseUrl()?>/#/schema/logo/image/","url":"<?=labrizGetTemplateAssetUrl('/wp-content/')?>uploads/2024/11/sloj_1.svg","contentUrl":"<?=labrizGetTemplateAssetUrl('/wp-content/')?>uploads/2024/11/sloj_1.svg","width":214,"height":54,"caption":"LABRIZ"},"image":{"@id":"<?=labrizGetSiteBaseUrl()?>/#/schema/logo/image/"},"sameAs":["https://www.facebook.com/people/Labriz/61567723524184/","https://www.instagram.com/labriz.by"]}]}</script>
+-
+-
+-
++    <meta name="twitter:description" content="Многопрофильный частный медицинский центр «Labriz» в Минске. Центр эстетической медицины: лазерная эпиляция, удаление новообразований, нитевой лифтинг, лазерная, инъекционная и аппаратная косметология." />
++
++    <? include_once 'include/schema.php'; ?>
++
+     <style id='classic-theme-styles-inline-css'>
+ 
+         .wp-block-button__link {
+diff --git a/local/templates/labriz-adv/include/schema.php b/local/templates/labriz-adv/include/schema.php
+new file mode 100644
+index 00000000..f3c01095
+--- /dev/null
++++ b/local/templates/labriz-adv/include/schema.php
+@@ -0,0 +1,432 @@
++<?
++if (!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED !== true) {
++    die();
++}
++
++if (!function_exists('labrizSchemaCleanText')) {
++    function labrizSchemaCleanText($value)
++    {
++        $value = trim(strip_tags((string)$value));
++        $value = preg_replace('/\s+/u', ' ', $value);
++        return $value;
++    }
++}
++
++if (!function_exists('labrizSchemaUrl')) {
++    function labrizSchemaUrl($path = '/')
++    {
++        $base = rtrim(labrizGetSiteBaseUrl(), '/');
++        if (preg_match('~^https?://~i', (string)$path)) {
++            return $path;
++        }
++        return $base . '/' . ltrim((string)$path, '/');
++    }
++}
++
++if (!function_exists('labrizSchemaGetElementByCode')) {
++    function labrizSchemaGetElementByCode($iblockId, $code, $select = array())
++    {
++        if (!$iblockId || !$code || !CModule::IncludeModule('iblock')) {
++            return array();
++        }
++
++        $baseSelect = array('ID', 'IBLOCK_ID', 'NAME', 'CODE', 'DETAIL_PAGE_URL', 'PREVIEW_TEXT', 'DETAIL_TEXT', 'DATE_CREATE', 'TIMESTAMP_X', 'PREVIEW_PICTURE', 'DETAIL_PICTURE');
++        $select = array_unique(array_merge($baseSelect, $select));
++        $query = CIBlockElement::GetList(
++            array(),
++            array('IBLOCK_ID' => $iblockId, 'CODE' => $code, 'ACTIVE' => 'Y'),
++            false,
++            array('nTopCount' => 1),
++            $select
++        );
++
++        if ($item = $query->GetNext()) {
++            return $item;
++        }
++
++        return array();
++    }
++}
++
++if (!function_exists('labrizSchemaImageUrl')) {
++    function labrizSchemaImageUrl($item)
++    {
++        $imageId = 0;
++        if (!empty($item['DETAIL_PICTURE'])) {
++            $imageId = (int)$item['DETAIL_PICTURE'];
++        } elseif (!empty($item['PREVIEW_PICTURE'])) {
++            $imageId = (int)$item['PREVIEW_PICTURE'];
++        }
++
++        if ($imageId > 0) {
++            $path = CFile::GetPath($imageId);
++            if ($path) {
++                return labrizSchemaUrl($path);
++            }
++        }
++
++        return labrizGetTemplateAssetUrl('/wp-content/uploads/2024/10/1.png');
++    }
++}
++
++if (!function_exists('labrizSchemaGetFaqItems')) {
++    function labrizSchemaGetFaqItems($iblockId, $elementId, $propertyCode)
++    {
++        $items = array();
++        if (!$iblockId || !$elementId || !$propertyCode || !CModule::IncludeModule('iblock')) {
++            return $items;
++        }
++
++        $query = CIBlockElement::GetProperty(
++            $iblockId,
++            $elementId,
++            array('sort' => 'asc'),
++            array('CODE' => $propertyCode)
++        );
++
++        while ($property = $query->Fetch()) {
++            $question = labrizSchemaCleanText($property['DESCRIPTION']);
++            $answerValue = $property['VALUE'];
++            if (is_array($answerValue) && isset($answerValue['TEXT'])) {
++                $answerValue = $answerValue['TEXT'];
++            }
++            $answer = labrizSchemaCleanText($answerValue);
++
++            if ($question !== '' && $answer !== '') {
++                $items[] = array(
++                    '@type' => 'Question',
++                    'name' => $question,
++                    'acceptedAnswer' => array(
++                        '@type' => 'Answer',
++                        'text' => $answer
++                    )
++                );
++            }
++        }
++
++        return $items;
++    }
++}
++
++if (!function_exists('labrizSchemaDescription')) {
++    function labrizSchemaDescription($item, $fallback)
++    {
++        foreach (array('PREVIEW_TEXT', 'DETAIL_TEXT') as $field) {
++            if (!empty($item[$field])) {
++                $text = labrizSchemaCleanText($item[$field]);
++                if ($text !== '') {
++                    return mb_substr($text, 0, 320);
++                }
++            }
++        }
++
++        return $fallback;
++    }
++}
++
++global $APPLICATION, $aHeaderFooterInfo;
++
++$siteUrl = rtrim(labrizGetSiteBaseUrl(), '/');
++$currentUrl = labrizGetCurrentUrl();
++$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
++$path = $path ? trim($path, '/') : '';
++$segments = $path === '' ? array() : explode('/', $path);
++$pageTitle = labrizSchemaCleanText($APPLICATION->GetTitle(false));
++$defaultDescription = 'Многопрофильный частный медицинский центр LABRIZ в Минске и Витебске: эстетическая медицина, лазерная эпиляция, аппаратная, инъекционная и лазерная косметология.';
++$description = $defaultDescription;
++$pageImage = labrizGetTemplateAssetUrl('/wp-content/uploads/2024/10/1.png');
++$phone = !empty($aHeaderFooterInfo['PROPERTY_PHONE_VALUE']) ? $aHeaderFooterInfo['PROPERTY_PHONE_VALUE'] : '+375 29 193 66 66';
++$email = !empty($aHeaderFooterInfo['PROPERTY_EMAIL_VALUE']) ? $aHeaderFooterInfo['PROPERTY_EMAIL_VALUE'] : '';
++$address = !empty($aHeaderFooterInfo['PROPERTY_ADDRESS_VALUE']) ? labrizSchemaCleanText($aHeaderFooterInfo['PROPERTY_ADDRESS_VALUE']) : 'г. Минск, ул. Петра Мстиславца, 37';
++$openingHours = !empty($aHeaderFooterInfo['PROPERTY_TIME_VALUE']) ? labrizSchemaCleanText($aHeaderFooterInfo['PROPERTY_TIME_VALUE']) : '';
++$sameAs = array_values(array_filter(array(
++    'https://www.instagram.com/labriz.by',
++    'https://www.facebook.com/people/Labriz/61567723524184/',
++    !empty($aHeaderFooterInfo['PROPERTY_TELEGRAM_VALUE']) ? $aHeaderFooterInfo['PROPERTY_TELEGRAM_VALUE'] : '',
++    !empty($aHeaderFooterInfo['PROPERTY_INSTAGRAM_VALUE']) ? $aHeaderFooterInfo['PROPERTY_INSTAGRAM_VALUE'] : '',
++    !empty($aHeaderFooterInfo['PROPERTY_FACEBOOK_VALUE']) ? $aHeaderFooterInfo['PROPERTY_FACEBOOK_VALUE'] : '',
++    !empty($aHeaderFooterInfo['PROPERTY_TIKTOK_VALUE']) ? $aHeaderFooterInfo['PROPERTY_TIKTOK_VALUE'] : '',
++)));
++$sameAs = array_values(array_unique($sameAs));
++
++$orgId = $siteUrl . '/#organization';
++$clinicId = $siteUrl . '/#medical-clinic';
++$websiteId = $siteUrl . '/#website';
++$pageId = rtrim($currentUrl, '/') . '/#webpage';
++$breadcrumbId = rtrim($currentUrl, '/') . '/#breadcrumb';
++$catalogId = $siteUrl . '/#services-catalog';
++
++$graph = array(
++    array(
++        '@type' => array('Organization', 'MedicalOrganization'),
++        '@id' => $orgId,
++        'name' => 'LABRIZ',
++        'alternateName' => array('Labriz', 'ЛАБРИЗ', 'Labriz — лаборатория эстетической медицины'),
++        'url' => $siteUrl . '/',
++        'logo' => array(
++            '@type' => 'ImageObject',
++            '@id' => $siteUrl . '/#/schema/logo',
++            'url' => labrizGetTemplateAssetUrl('/wp-content/uploads/2024/11/sloj_1.svg'),
++            'contentUrl' => labrizGetTemplateAssetUrl('/wp-content/uploads/2024/11/sloj_1.svg'),
++            'width' => 214,
++            'height' => 54,
++            'caption' => 'LABRIZ'
++        ),
++        'image' => $pageImage,
++        'telephone' => $phone,
++        'email' => $email,
++        'sameAs' => $sameAs,
++        'knowsAbout' => array(
++            'эстетическая медицина',
++            'лазерная эпиляция',
++            'аппаратная косметология',
++            'инъекционная косметология',
++            'лазерная косметология',
++            'нитевой лифтинг',
++            'удаление новообразований',
++            'уходовая косметология'
++        ),
++        'contactPoint' => array(
++            array(
++                '@type' => 'ContactPoint',
++                'telephone' => $phone,
++                'contactType' => 'customer service',
++                'areaServed' => 'BY',
++                'availableLanguage' => array('ru', 'be')
++            )
++        )
++    ),
++    array(
++        '@type' => array('LocalBusiness', 'MedicalBusiness', 'MedicalClinic'),
++        '@id' => $clinicId,
++        'name' => 'Медицинский центр LABRIZ',
++        'url' => $siteUrl . '/',
++        'description' => $defaultDescription,
++        'parentOrganization' => array('@id' => $orgId),
++        'telephone' => $phone,
++        'email' => $email,
++        'image' => $pageImage,
++        'priceRange' => '$$',
++        'address' => array(
++            '@type' => 'PostalAddress',
++            'streetAddress' => $address,
++            'addressLocality' => 'Минск',
++            'addressCountry' => 'BY'
++        ),
++        'areaServed' => array(
++            array('@type' => 'City', 'name' => 'Минск'),
++            array('@type' => 'City', 'name' => 'Витебск'),
++            array('@type' => 'Country', 'name' => 'Беларусь')
++        ),
++        'medicalSpecialty' => array('Dermatology', 'PlasticSurgery'),
++        'availableService' => array('@id' => $catalogId)
++    ),
++    array(
++        '@type' => 'WebSite',
++        '@id' => $websiteId,
++        'url' => $siteUrl . '/',
++        'name' => 'LABRIZ',
++        'alternateName' => 'Медицинский центр LABRIZ',
++        'description' => $defaultDescription,
++        'publisher' => array('@id' => $orgId),
++        'inLanguage' => 'ru-RU',
++        'potentialAction' => array(
++            '@type' => 'SearchAction',
++            'target' => array(
++                '@type' => 'EntryPoint',
++                'urlTemplate' => $siteUrl . '/search/?q={search_term_string}'
++            ),
++            'query-input' => 'required name=search_term_string'
++        )
++    ),
++    array(
++        '@type' => 'OfferCatalog',
++        '@id' => $catalogId,
++        'name' => 'Услуги LABRIZ',
++        'itemListElement' => array(
++            array('@type' => 'OfferCatalog', 'name' => 'Лазерная эпиляция', 'url' => labrizSchemaUrl('/services/fizioterapiya/lazernaya-epilyaciya/')),
++            array('@type' => 'OfferCatalog', 'name' => 'Аппаратная косметология', 'url' => labrizSchemaUrl('/services/apparatnaya-kosmetologiya/')),
++            array('@type' => 'OfferCatalog', 'name' => 'Инъекционная косметология', 'url' => labrizSchemaUrl('/services/inekczionnaya-kosmetologiya/')),
++            array('@type' => 'OfferCatalog', 'name' => 'Лазерная косметология', 'url' => labrizSchemaUrl('/services/lazernay-kosmetologiya/'))
++        )
++    )
++);
++$faqNode = null;
++
++$pageType = 'WebPage';
++$entityNode = null;
++$lastSegment = end($segments);
++$serviceCode = '';
++$doctorCode = '';
++$articleCode = '';
++
++if (isset($segments[0]) && $segments[0] === 'services') {
++    $serviceCode = $lastSegment;
++} elseif (isset($segments[0]) && in_array($segments[0], array('apparatnaya-kosmetologiya', 'inekczionnaya-kosmetologiya', 'lazernaya-kosmetologiya', 'laserhairremoval', 'lazernaya-epilyaciya'), true)) {
++    $serviceCode = $lastSegment ?: $segments[0];
++}
++
++if (isset($segments[0]) && $segments[0] === 'vrachi' && !empty($segments[1])) {
++    $doctorCode = $segments[1];
++}
++
++if (isset($segments[0]) && in_array($segments[0], array('blog', 'news'), true) && !empty($segments[1])) {
++    $articleCode = $segments[1];
++}
++
++if ($serviceCode !== '') {
++    $service = labrizSchemaGetElementByCode(24, $serviceCode);
++    if (!empty($service)) {
++        $pageType = 'MedicalWebPage';
++        $pageTitle = labrizSchemaCleanText($service['NAME']);
++        $description = labrizSchemaDescription($service, $defaultDescription);
++        $pageImage = labrizSchemaImageUrl($service);
++        $entityNode = array(
++            '@type' => array('MedicalService', 'MedicalProcedure'),
++            '@id' => rtrim($currentUrl, '/') . '/#medical-service',
++            'name' => $pageTitle,
++            'description' => $description,
++            'url' => $currentUrl,
++            'image' => $pageImage,
++            'provider' => array('@id' => $clinicId),
++            'areaServed' => array(
++                array('@type' => 'City', 'name' => 'Минск'),
++                array('@type' => 'City', 'name' => 'Витебск')
++            ),
++            'medicalSpecialty' => array('Dermatology', 'PlasticSurgery')
++        );
++
++        $faqItems = labrizSchemaGetFaqItems(24, $service['ID'], 'BLOCK_153');
++        if (!empty($faqItems)) {
++            $faqNode = array(
++                '@type' => 'FAQPage',
++                '@id' => rtrim($currentUrl, '/') . '/#faq',
++                'url' => $currentUrl,
++                'mainEntity' => $faqItems,
++                'inLanguage' => 'ru-RU'
++            );
++        }
++    }
++} elseif ($doctorCode !== '') {
++    $doctor = labrizSchemaGetElementByCode(26, $doctorCode, array('PROPERTY_POSITION', 'PROPERTY_SPECIALIZATION'));
++    if (!empty($doctor)) {
++        $pageType = 'ProfilePage';
++        $pageTitle = labrizSchemaCleanText($doctor['NAME']);
++        $description = labrizSchemaDescription($doctor, 'Профиль специалиста LABRIZ: консультации и процедуры в медицинском центре эстетической медицины.');
++        $pageImage = labrizSchemaImageUrl($doctor);
++        $jobTitle = !empty($doctor['PROPERTY_POSITION_VALUE']) ? labrizSchemaCleanText($doctor['PROPERTY_POSITION_VALUE']) : 'Врач-специалист';
++        $entityNode = array(
++            '@type' => 'Physician',
++            '@id' => rtrim($currentUrl, '/') . '/#physician',
++            'name' => $pageTitle,
++            'jobTitle' => $jobTitle,
++            'description' => $description,
++            'url' => $currentUrl,
++            'image' => $pageImage,
++            'worksFor' => array('@id' => $clinicId),
++            'medicalSpecialty' => 'Dermatology'
++        );
++    }
++} elseif ($articleCode !== '') {
++    $iblockId = $segments[0] === 'news' ? 19 : 20;
++    $article = labrizSchemaGetElementByCode($iblockId, $articleCode);
++    if (!empty($article)) {
++        $pageType = $segments[0] === 'news' ? 'Article' : 'BlogPosting';
++        $pageTitle = labrizSchemaCleanText($article['NAME']);
++        $description = labrizSchemaDescription($article, $defaultDescription);
++        $pageImage = labrizSchemaImageUrl($article);
++        $entityNode = array(
++            '@type' => $pageType,
++            '@id' => rtrim($currentUrl, '/') . '/#article',
++            'headline' => $pageTitle,
++            'description' => $description,
++            'url' => $currentUrl,
++            'image' => $pageImage,
++            'author' => array('@id' => $orgId),
++            'publisher' => array('@id' => $orgId),
++            'mainEntityOfPage' => array('@id' => $pageId),
++            'datePublished' => !empty($article['DATE_CREATE']) ? date('c', strtotime($article['DATE_CREATE'])) : null,
++            'dateModified' => !empty($article['TIMESTAMP_X']) ? date('c', strtotime($article['TIMESTAMP_X'])) : null,
++            'inLanguage' => 'ru-RU'
++        );
++    }
++}
++
++$breadcrumbs = array(
++    array('@type' => 'ListItem', 'position' => 1, 'name' => 'Главная', 'item' => $siteUrl . '/')
++);
++$breadcrumbNames = array(
++    'services' => 'Услуги',
++    'vrachi' => 'Врачи',
++    'blog' => 'Блог',
++    'news' => 'Новости',
++    'kontakty' => 'Контакты',
++    'speczpredlozheniya' => 'Спецпредложения'
++);
++$accumulatedPath = '';
++foreach ($segments as $segment) {
++    if ($segment === '') {
++        continue;
++    }
++    $accumulatedPath .= '/' . $segment;
++    $name = isset($breadcrumbNames[$segment]) ? $breadcrumbNames[$segment] : labrizSchemaCleanText(str_replace('-', ' ', $segment));
++    if ($segment === $lastSegment && $pageTitle !== '') {
++        $name = $pageTitle;
++    }
++    $breadcrumbs[] = array(
++        '@type' => 'ListItem',
++        'position' => count($breadcrumbs) + 1,
++        'name' => $name,
++        'item' => labrizSchemaUrl($accumulatedPath . '/')
++    );
++}
++
++$webPage = array(
++    '@type' => $pageType,
++    '@id' => $pageId,
++    'url' => $currentUrl,
++    'name' => $pageTitle !== '' ? $pageTitle : 'LABRIZ',
++    'description' => $description,
++    'isPartOf' => array('@id' => $websiteId),
++    'about' => $entityNode ? array('@id' => $entityNode['@id']) : array('@id' => $clinicId),
++    'publisher' => array('@id' => $orgId),
++    'breadcrumb' => array('@id' => $breadcrumbId),
++    'primaryImageOfPage' => array('@id' => rtrim($currentUrl, '/') . '/#primaryimage'),
++    'inLanguage' => 'ru-RU',
++    'potentialAction' => array(
++        array('@type' => 'ReadAction', 'target' => array($currentUrl))
++    )
++);
++
++$graph[] = array(
++    '@type' => 'ImageObject',
++    '@id' => rtrim($currentUrl, '/') . '/#primaryimage',
++    'url' => $pageImage,
++    'contentUrl' => $pageImage,
++    'inLanguage' => 'ru-RU'
++);
++$graph[] = array(
++    '@type' => 'BreadcrumbList',
++    '@id' => $breadcrumbId,
++    'itemListElement' => $breadcrumbs
++);
++$graph[] = $webPage;
++if ($entityNode) {
++    $graph[] = $entityNode;
++}
++if ($faqNode) {
++    $graph[] = $faqNode;
++}
++
++$graph = array_map(function ($node) {
++    return array_filter($node, function ($value) {
++        return $value !== null && $value !== '' && $value !== array();
++    });
++}, $graph);
++
++$schema = array('@context' => 'https://schema.org', '@graph' => $graph);
++?>
++    <meta name="ai-content-declaration" content="original, human-reviewed, medical-services, local-business" />
++    <meta name="robots" content="index, follow, max-image-preview:large" />
++    <link rel="alternate" type="text/plain" href="<?=htmlspecialchars(labrizSchemaUrl('/llms.txt'), ENT_QUOTES, 'UTF-8')?>" title="LLMs.txt for LABRIZ" />
++    <script type="application/ld+json" class="labriz-schema-graph"><?=json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)?></script>
+diff --git a/local/templates/labriz-new/header.php b/local/templates/labriz-new/header.php
+index 52048e68..c756a795 100644
+--- a/local/templates/labriz-new/header.php
++++ b/local/templates/labriz-new/header.php
+@@ -151,14 +151,10 @@ if ($_GET["user_city"]) {
+ 
+     <meta name="twitter:title" content="Медицинский центр Labriz в Минске | Медклиника ЛАБРИЗ" />
+ 
+-    <meta name="twitter:description" content="Многопрофильный частный медицинский центр «Labriz» в Минске. Центр эстетической медицины: лазерная эпиляция, удаление новообразований, нитевой лифтинг, лазерная, инъекционная и аппаратная косметология." />
+-
+-
+-
+-    <script type="application/ld+json" class="yoast-schema-graph">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"<?=labrizGetSiteBaseUrl()?>/","url":"<?=labrizGetSiteBaseUrl()?>/","name":"Медицинский центр Labriz в Минске | Медклиника ЛАБРИЗ","isPartOf":{"@id":"<?=labrizGetSiteBaseUrl()?>/#website"},"about":{"@id":"<?=labrizGetSiteBaseUrl()?>/#organization"},"primaryImageOfPage":{"@id":"<?=labrizGetSiteBaseUrl()?>/#primaryimage"},"image":{"@id":"<?=labrizGetSiteBaseUrl()?>/#primaryimage"},"thumbnailUrl":"<?=labrizGetTemplateAssetUrl('/wp-content/')?>uploads/2024/10/1.png","datePublished":"2024-10-29T12:33:35+00:00","dateModified":"2025-07-29T15:28:23+00:00","description":"Многопрофильный частный медицинский центр «Labriz» в Минске. Центр эстетической медицины: лазерная эпиляция, удаление новообразований, нитевой лифтинг, лазерная, инъекционная и аппаратная косметология.","breadcrumb":{"@id":"<?=labrizGetSiteBaseUrl()?>/#breadcrumb"},"inLanguage":"ru-RU","potentialAction":[{"@type":"ReadAction","target":["<?=labrizGetSiteBaseUrl()?>/"]}]},{"@type":"ImageObject","inLanguage":"ru-RU","@id":"<?=labrizGetSiteBaseUrl()?>/#primaryimage","url":"<?=labrizGetTemplateAssetUrl('/wp-content/')?>uploads/2024/10/1.png","contentUrl":"<?=labrizGetTemplateAssetUrl('/wp-content/')?>uploads/2024/10/1.png"},{"@type":"BreadcrumbList","@id":"<?=labrizGetSiteBaseUrl()?>/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная"}]},{"@type":"WebSite","@id":"<?=labrizGetSiteBaseUrl()?>/#website","url":"<?=labrizGetSiteBaseUrl()?>/","name":"Медицинский центр LABRIZ","description":"","publisher":{"@id":"<?=labrizGetSiteBaseUrl()?>/#organization"},"alternateName":"Labriz — лаборатория эстетической медицины","potentialAction":[{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"<?=labrizGetSiteBaseUrl()?>/?s={search_term_string}"},"query-input":{"@type":"PropertyValueSpecification","valueRequired":true,"valueName":"search_term_string"}}],"inLanguage":"ru-RU"},{"@type":"Organization","@id":"<?=labrizGetSiteBaseUrl()?>/#organization","name":"LABRIZ","url":"<?=labrizGetSiteBaseUrl()?>/","logo":{"@type":"ImageObject","inLanguage":"ru-RU","@id":"<?=labrizGetSiteBaseUrl()?>/#/schema/logo/image/","url":"<?=labrizGetTemplateAssetUrl('/wp-content/')?>uploads/2024/11/sloj_1.svg","contentUrl":"<?=labrizGetTemplateAssetUrl('/wp-content/')?>uploads/2024/11/sloj_1.svg","width":214,"height":54,"caption":"LABRIZ"},"image":{"@id":"<?=labrizGetSiteBaseUrl()?>/#/schema/logo/image/"},"sameAs":["https://www.facebook.com/people/Labriz/61567723524184/","https://www.instagram.com/labriz.by"]}]}</script>
+-
+-
+-
++    <meta name="twitter:description" content="Многопрофильный частный медицинский центр «Labriz» в Минске. Центр эстетической медицины: лазерная эпиляция, удаление новообразований, нитевой лифтинг, лазерная, инъекционная и аппаратная косметология." />
++
++    <? include_once 'include/schema.php'; ?>
++
+     <style id='classic-theme-styles-inline-css'>
+ 
+         .wp-block-button__link {
+diff --git a/local/templates/labriz-new/include/schema.php b/local/templates/labriz-new/include/schema.php
+new file mode 100644
+index 00000000..f3c01095
+--- /dev/null
++++ b/local/templates/labriz-new/include/schema.php
+@@ -0,0 +1,432 @@
++<?
++if (!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED !== true) {
++    die();
++}
++
++if (!function_exists('labrizSchemaCleanText')) {
++    function labrizSchemaCleanText($value)
++    {
++        $value = trim(strip_tags((string)$value));
++        $value = preg_replace('/\s+/u', ' ', $value);
++        return $value;
++    }
++}
++
++if (!function_exists('labrizSchemaUrl')) {
++    function labrizSchemaUrl($path = '/')
++    {
++        $base = rtrim(labrizGetSiteBaseUrl(), '/');
++        if (preg_match('~^https?://~i', (string)$path)) {
++            return $path;
++        }
++        return $base . '/' . ltrim((string)$path, '/');
++    }
++}
++
++if (!function_exists('labrizSchemaGetElementByCode')) {
++    function labrizSchemaGetElementByCode($iblockId, $code, $select = array())
++    {
++        if (!$iblockId || !$code || !CModule::IncludeModule('iblock')) {
++            return array();
++        }
++
++        $baseSelect = array('ID', 'IBLOCK_ID', 'NAME', 'CODE', 'DETAIL_PAGE_URL', 'PREVIEW_TEXT', 'DETAIL_TEXT', 'DATE_CREATE', 'TIMESTAMP_X', 'PREVIEW_PICTURE', 'DETAIL_PICTURE');
++        $select = array_unique(array_merge($baseSelect, $select));
++        $query = CIBlockElement::GetList(
++            array(),
++            array('IBLOCK_ID' => $iblockId, 'CODE' => $code, 'ACTIVE' => 'Y'),
++            false,
++            array('nTopCount' => 1),
++            $select
++        );
++
++        if ($item = $query->GetNext()) {
++            return $item;
++        }
++
++        return array();
++    }
++}
++
++if (!function_exists('labrizSchemaImageUrl')) {
++    function labrizSchemaImageUrl($item)
++    {
++        $imageId = 0;
++        if (!empty($item['DETAIL_PICTURE'])) {
++            $imageId = (int)$item['DETAIL_PICTURE'];
++        } elseif (!empty($item['PREVIEW_PICTURE'])) {
++            $imageId = (int)$item['PREVIEW_PICTURE'];
++        }
++
++        if ($imageId > 0) {
++            $path = CFile::GetPath($imageId);
++            if ($path) {
++                return labrizSchemaUrl($path);
++            }
++        }
++
++        return labrizGetTemplateAssetUrl('/wp-content/uploads/2024/10/1.png');
++    }
++}
++
++if (!function_exists('labrizSchemaGetFaqItems')) {
++    function labrizSchemaGetFaqItems($iblockId, $elementId, $propertyCode)
++    {
++        $items = array();
++        if (!$iblockId || !$elementId || !$propertyCode || !CModule::IncludeModule('iblock')) {
++            return $items;
++        }
++
++        $query = CIBlockElement::GetProperty(
++            $iblockId,
++            $elementId,
++            array('sort' => 'asc'),
++            array('CODE' => $propertyCode)
++        );
++
++        while ($property = $query->Fetch()) {
++            $question = labrizSchemaCleanText($property['DESCRIPTION']);
++            $answerValue = $property['VALUE'];
++            if (is_array($answerValue) && isset($answerValue['TEXT'])) {
++                $answerValue = $answerValue['TEXT'];
++            }
++            $answer = labrizSchemaCleanText($answerValue);
++
++            if ($question !== '' && $answer !== '') {
++                $items[] = array(
++                    '@type' => 'Question',
++                    'name' => $question,
++                    'acceptedAnswer' => array(
++                        '@type' => 'Answer',
++                        'text' => $answer
++                    )
++                );
++            }
++        }
++
++        return $items;
++    }
++}
++
++if (!function_exists('labrizSchemaDescription')) {
++    function labrizSchemaDescription($item, $fallback)
++    {
++        foreach (array('PREVIEW_TEXT', 'DETAIL_TEXT') as $field) {
++            if (!empty($item[$field])) {
++                $text = labrizSchemaCleanText($item[$field]);
++                if ($text !== '') {
++                    return mb_substr($text, 0, 320);
++                }
++            }
++        }
++
++        return $fallback;
++    }
++}
++
++global $APPLICATION, $aHeaderFooterInfo;
++
++$siteUrl = rtrim(labrizGetSiteBaseUrl(), '/');
++$currentUrl = labrizGetCurrentUrl();
++$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
++$path = $path ? trim($path, '/') : '';
++$segments = $path === '' ? array() : explode('/', $path);
++$pageTitle = labrizSchemaCleanText($APPLICATION->GetTitle(false));
++$defaultDescription = 'Многопрофильный частный медицинский центр LABRIZ в Минске и Витебске: эстетическая медицина, лазерная эпиляция, аппаратная, инъекционная и лазерная косметология.';
++$description = $defaultDescription;
++$pageImage = labrizGetTemplateAssetUrl('/wp-content/uploads/2024/10/1.png');
++$phone = !empty($aHeaderFooterInfo['PROPERTY_PHONE_VALUE']) ? $aHeaderFooterInfo['PROPERTY_PHONE_VALUE'] : '+375 29 193 66 66';
++$email = !empty($aHeaderFooterInfo['PROPERTY_EMAIL_VALUE']) ? $aHeaderFooterInfo['PROPERTY_EMAIL_VALUE'] : '';
++$address = !empty($aHeaderFooterInfo['PROPERTY_ADDRESS_VALUE']) ? labrizSchemaCleanText($aHeaderFooterInfo['PROPERTY_ADDRESS_VALUE']) : 'г. Минск, ул. Петра Мстиславца, 37';
++$openingHours = !empty($aHeaderFooterInfo['PROPERTY_TIME_VALUE']) ? labrizSchemaCleanText($aHeaderFooterInfo['PROPERTY_TIME_VALUE']) : '';
++$sameAs = array_values(array_filter(array(
++    'https://www.instagram.com/labriz.by',
++    'https://www.facebook.com/people/Labriz/61567723524184/',
++    !empty($aHeaderFooterInfo['PROPERTY_TELEGRAM_VALUE']) ? $aHeaderFooterInfo['PROPERTY_TELEGRAM_VALUE'] : '',
++    !empty($aHeaderFooterInfo['PROPERTY_INSTAGRAM_VALUE']) ? $aHeaderFooterInfo['PROPERTY_INSTAGRAM_VALUE'] : '',
++    !empty($aHeaderFooterInfo['PROPERTY_FACEBOOK_VALUE']) ? $aHeaderFooterInfo['PROPERTY_FACEBOOK_VALUE'] : '',
++    !empty($aHeaderFooterInfo['PROPERTY_TIKTOK_VALUE']) ? $aHeaderFooterInfo['PROPERTY_TIKTOK_VALUE'] : '',
++)));
++$sameAs = array_values(array_unique($sameAs));
++
++$orgId = $siteUrl . '/#organization';
++$clinicId = $siteUrl . '/#medical-clinic';
++$websiteId = $siteUrl . '/#website';
++$pageId = rtrim($currentUrl, '/') . '/#webpage';
++$breadcrumbId = rtrim($currentUrl, '/') . '/#breadcrumb';
++$catalogId = $siteUrl . '/#services-catalog';
++
++$graph = array(
++    array(
++        '@type' => array('Organization', 'MedicalOrganization'),
++        '@id' => $orgId,
++        'name' => 'LABRIZ',
++        'alternateName' => array('Labriz', 'ЛАБРИЗ', 'Labriz — лаборатория эстетической медицины'),
++        'url' => $siteUrl . '/',
++        'logo' => array(
++            '@type' => 'ImageObject',
++            '@id' => $siteUrl . '/#/schema/logo',
++            'url' => labrizGetTemplateAssetUrl('/wp-content/uploads/2024/11/sloj_1.svg'),
++            'contentUrl' => labrizGetTemplateAssetUrl('/wp-content/uploads/2024/11/sloj_1.svg'),
++            'width' => 214,
++            'height' => 54,
++            'caption' => 'LABRIZ'
++        ),
++        'image' => $pageImage,
++        'telephone' => $phone,
++        'email' => $email,
++        'sameAs' => $sameAs,
++        'knowsAbout' => array(
++            'эстетическая медицина',
++            'лазерная эпиляция',
++            'аппаратная косметология',
++            'инъекционная косметология',
++            'лазерная косметология',
++            'нитевой лифтинг',
++            'удаление новообразований',
++            'уходовая косметология'
++        ),
++        'contactPoint' => array(
++            array(
++                '@type' => 'ContactPoint',
++                'telephone' => $phone,
++                'contactType' => 'customer service',
++                'areaServed' => 'BY',
++                'availableLanguage' => array('ru', 'be')
++            )
++        )
++    ),
++    array(
++        '@type' => array('LocalBusiness', 'MedicalBusiness', 'MedicalClinic'),
++        '@id' => $clinicId,
++        'name' => 'Медицинский центр LABRIZ',
++        'url' => $siteUrl . '/',
++        'description' => $defaultDescription,
++        'parentOrganization' => array('@id' => $orgId),
++        'telephone' => $phone,
++        'email' => $email,
++        'image' => $pageImage,
++        'priceRange' => '$$',
++        'address' => array(
++            '@type' => 'PostalAddress',
++            'streetAddress' => $address,
++            'addressLocality' => 'Минск',
++            'addressCountry' => 'BY'
++        ),
++        'areaServed' => array(
++            array('@type' => 'City', 'name' => 'Минск'),
++            array('@type' => 'City', 'name' => 'Витебск'),
++            array('@type' => 'Country', 'name' => 'Беларусь')
++        ),
++        'medicalSpecialty' => array('Dermatology', 'PlasticSurgery'),
++        'availableService' => array('@id' => $catalogId)
++    ),
++    array(
++        '@type' => 'WebSite',
++        '@id' => $websiteId,
++        'url' => $siteUrl . '/',
++        'name' => 'LABRIZ',
++        'alternateName' => 'Медицинский центр LABRIZ',
++        'description' => $defaultDescription,
++        'publisher' => array('@id' => $orgId),
++        'inLanguage' => 'ru-RU',
++        'potentialAction' => array(
++            '@type' => 'SearchAction',
++            'target' => array(
++                '@type' => 'EntryPoint',
++                'urlTemplate' => $siteUrl . '/search/?q={search_term_string}'
++            ),
++            'query-input' => 'required name=search_term_string'
++        )
++    ),
++    array(
++        '@type' => 'OfferCatalog',
++        '@id' => $catalogId,
++        'name' => 'Услуги LABRIZ',
++        'itemListElement' => array(
++            array('@type' => 'OfferCatalog', 'name' => 'Лазерная эпиляция', 'url' => labrizSchemaUrl('/services/fizioterapiya/lazernaya-epilyaciya/')),
++            array('@type' => 'OfferCatalog', 'name' => 'Аппаратная косметология', 'url' => labrizSchemaUrl('/services/apparatnaya-kosmetologiya/')),
++            array('@type' => 'OfferCatalog', 'name' => 'Инъекционная косметология', 'url' => labrizSchemaUrl('/services/inekczionnaya-kosmetologiya/')),
++            array('@type' => 'OfferCatalog', 'name' => 'Лазерная косметология', 'url' => labrizSchemaUrl('/services/lazernay-kosmetologiya/'))
++        )
++    )
++);
++$faqNode = null;
++
++$pageType = 'WebPage';
++$entityNode = null;
++$lastSegment = end($segments);
++$serviceCode = '';
++$doctorCode = '';
++$articleCode = '';
++
++if (isset($segments[0]) && $segments[0] === 'services') {
++    $serviceCode = $lastSegment;
++} elseif (isset($segments[0]) && in_array($segments[0], array('apparatnaya-kosmetologiya', 'inekczionnaya-kosmetologiya', 'lazernaya-kosmetologiya', 'laserhairremoval', 'lazernaya-epilyaciya'), true)) {
++    $serviceCode = $lastSegment ?: $segments[0];
++}
++
++if (isset($segments[0]) && $segments[0] === 'vrachi' && !empty($segments[1])) {
++    $doctorCode = $segments[1];
++}
++
++if (isset($segments[0]) && in_array($segments[0], array('blog', 'news'), true) && !empty($segments[1])) {
++    $articleCode = $segments[1];
++}
++
++if ($serviceCode !== '') {
++    $service = labrizSchemaGetElementByCode(24, $serviceCode);
++    if (!empty($service)) {
++        $pageType = 'MedicalWebPage';
++        $pageTitle = labrizSchemaCleanText($service['NAME']);
++        $description = labrizSchemaDescription($service, $defaultDescription);
++        $pageImage = labrizSchemaImageUrl($service);
++        $entityNode = array(
++            '@type' => array('MedicalService', 'MedicalProcedure'),
++            '@id' => rtrim($currentUrl, '/') . '/#medical-service',
++            'name' => $pageTitle,
++            'description' => $description,
++            'url' => $currentUrl,
++            'image' => $pageImage,
++            'provider' => array('@id' => $clinicId),
++            'areaServed' => array(
++                array('@type' => 'City', 'name' => 'Минск'),
++                array('@type' => 'City', 'name' => 'Витебск')
++            ),
++            'medicalSpecialty' => array('Dermatology', 'PlasticSurgery')
++        );
++
++        $faqItems = labrizSchemaGetFaqItems(24, $service['ID'], 'BLOCK_153');
++        if (!empty($faqItems)) {
++            $faqNode = array(
++                '@type' => 'FAQPage',
++                '@id' => rtrim($currentUrl, '/') . '/#faq',
++                'url' => $currentUrl,
++                'mainEntity' => $faqItems,
++                'inLanguage' => 'ru-RU'
++            );
++        }
++    }
++} elseif ($doctorCode !== '') {
++    $doctor = labrizSchemaGetElementByCode(26, $doctorCode, array('PROPERTY_POSITION', 'PROPERTY_SPECIALIZATION'));
++    if (!empty($doctor)) {
++        $pageType = 'ProfilePage';
++        $pageTitle = labrizSchemaCleanText($doctor['NAME']);
++        $description = labrizSchemaDescription($doctor, 'Профиль специалиста LABRIZ: консультации и процедуры в медицинском центре эстетической медицины.');
++        $pageImage = labrizSchemaImageUrl($doctor);
++        $jobTitle = !empty($doctor['PROPERTY_POSITION_VALUE']) ? labrizSchemaCleanText($doctor['PROPERTY_POSITION_VALUE']) : 'Врач-специалист';
++        $entityNode = array(
++            '@type' => 'Physician',
++            '@id' => rtrim($currentUrl, '/') . '/#physician',
++            'name' => $pageTitle,
++            'jobTitle' => $jobTitle,
++            'description' => $description,
++            'url' => $currentUrl,
++            'image' => $pageImage,
++            'worksFor' => array('@id' => $clinicId),
++            'medicalSpecialty' => 'Dermatology'
++        );
++    }
++} elseif ($articleCode !== '') {
++    $iblockId = $segments[0] === 'news' ? 19 : 20;
++    $article = labrizSchemaGetElementByCode($iblockId, $articleCode);
++    if (!empty($article)) {
++        $pageType = $segments[0] === 'news' ? 'Article' : 'BlogPosting';
++        $pageTitle = labrizSchemaCleanText($article['NAME']);
++        $description = labrizSchemaDescription($article, $defaultDescription);
++        $pageImage = labrizSchemaImageUrl($article);
++        $entityNode = array(
++            '@type' => $pageType,
++            '@id' => rtrim($currentUrl, '/') . '/#article',
++            'headline' => $pageTitle,
++            'description' => $description,
++            'url' => $currentUrl,
++            'image' => $pageImage,
++            'author' => array('@id' => $orgId),
++            'publisher' => array('@id' => $orgId),
++            'mainEntityOfPage' => array('@id' => $pageId),
++            'datePublished' => !empty($article['DATE_CREATE']) ? date('c', strtotime($article['DATE_CREATE'])) : null,
++            'dateModified' => !empty($article['TIMESTAMP_X']) ? date('c', strtotime($article['TIMESTAMP_X'])) : null,
++            'inLanguage' => 'ru-RU'
++        );
++    }
++}
++
++$breadcrumbs = array(
++    array('@type' => 'ListItem', 'position' => 1, 'name' => 'Главная', 'item' => $siteUrl . '/')
++);
++$breadcrumbNames = array(
++    'services' => 'Услуги',
++    'vrachi' => 'Врачи',
++    'blog' => 'Блог',
++    'news' => 'Новости',
++    'kontakty' => 'Контакты',
++    'speczpredlozheniya' => 'Спецпредложения'
++);
++$accumulatedPath = '';
++foreach ($segments as $segment) {
++    if ($segment === '') {
++        continue;
++    }
++    $accumulatedPath .= '/' . $segment;
++    $name = isset($breadcrumbNames[$segment]) ? $breadcrumbNames[$segment] : labrizSchemaCleanText(str_replace('-', ' ', $segment));
++    if ($segment === $lastSegment && $pageTitle !== '') {
++        $name = $pageTitle;
++    }
++    $breadcrumbs[] = array(
++        '@type' => 'ListItem',
++        'position' => count($breadcrumbs) + 1,
++        'name' => $name,
++        'item' => labrizSchemaUrl($accumulatedPath . '/')
++    );
++}
++
++$webPage = array(
++    '@type' => $pageType,
++    '@id' => $pageId,
++    'url' => $currentUrl,
++    'name' => $pageTitle !== '' ? $pageTitle : 'LABRIZ',
++    'description' => $description,
++    'isPartOf' => array('@id' => $websiteId),
++    'about' => $entityNode ? array('@id' => $entityNode['@id']) : array('@id' => $clinicId),
++    'publisher' => array('@id' => $orgId),
++    'breadcrumb' => array('@id' => $breadcrumbId),
++    'primaryImageOfPage' => array('@id' => rtrim($currentUrl, '/') . '/#primaryimage'),
++    'inLanguage' => 'ru-RU',
++    'potentialAction' => array(
++        array('@type' => 'ReadAction', 'target' => array($currentUrl))
++    )
++);
++
++$graph[] = array(
++    '@type' => 'ImageObject',
++    '@id' => rtrim($currentUrl, '/') . '/#primaryimage',
++    'url' => $pageImage,
++    'contentUrl' => $pageImage,
++    'inLanguage' => 'ru-RU'
++);
++$graph[] = array(
++    '@type' => 'BreadcrumbList',
++    '@id' => $breadcrumbId,
++    'itemListElement' => $breadcrumbs
++);
++$graph[] = $webPage;
++if ($entityNode) {
++    $graph[] = $entityNode;
++}
++if ($faqNode) {
++    $graph[] = $faqNode;
++}
++
++$graph = array_map(function ($node) {
++    return array_filter($node, function ($value) {
++        return $value !== null && $value !== '' && $value !== array();
++    });
++}, $graph);
++
++$schema = array('@context' => 'https://schema.org', '@graph' => $graph);
++?>
++    <meta name="ai-content-declaration" content="original, human-reviewed, medical-services, local-business" />
++    <meta name="robots" content="index, follow, max-image-preview:large" />
++    <link rel="alternate" type="text/plain" href="<?=htmlspecialchars(labrizSchemaUrl('/llms.txt'), ENT_QUOTES, 'UTF-8')?>" title="LLMs.txt for LABRIZ" />
++    <script type="application/ld+json" class="labriz-schema-graph"><?=json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)?></script>
+diff --git a/local/templates/labriz/header.php b/local/templates/labriz/header.php
+index 5982f4f1..300e0eea 100644
+--- a/local/templates/labriz/header.php
++++ b/local/templates/labriz/header.php
+@@ -150,14 +150,10 @@ if ($_GET["user_city"]) {
+ 
+     <meta name="twitter:title" content="Центр эстетической медицины в Минске | Labriz" />
+ 
+-    <meta name="twitter:description" content="Сеть медицинских центров LABRIZ. Эстетическая медицина и косметология в городах Беларуси. Высокий сервис, ультрасовременное оборудование. Рассрочка. ☎️ +375 29 193 66 66" />
+-
+-
+-
+-    <script type="application/ld+json" class="yoast-schema-graph">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"<?=labrizGetSiteBaseUrl()?>/","url":"<?=labrizGetSiteBaseUrl()?>/","name":"Медицинский центр Labriz в Минске | Медклиника ЛАБРИЗ","isPartOf":{"@id":"<?=labrizGetSiteBaseUrl()?>/#website"},"about":{"@id":"<?=labrizGetSiteBaseUrl()?>/#organization"},"primaryImageOfPage":{"@id":"<?=labrizGetSiteBaseUrl()?>/#primaryimage"},"image":{"@id":"<?=labrizGetSiteBaseUrl()?>/#primaryimage"},"thumbnailUrl":"<?=labrizGetTemplateAssetUrl('/wp-content/')?>uploads/2024/10/1.png","datePublished":"2024-10-29T12:33:35+00:00","dateModified":"2025-07-29T15:28:23+00:00","description":"Многопрофильный частный медицинский центр «Labriz» в Минске. Центр эстетической медицины: лазерная эпиляция, удаление новообразований, нитевой лифтинг, лазерная, инъекционная и аппаратная косметология.","breadcrumb":{"@id":"<?=labrizGetSiteBaseUrl()?>/#breadcrumb"},"inLanguage":"ru-RU","potentialAction":[{"@type":"ReadAction","target":["<?=labrizGetSiteBaseUrl()?>/"]}]},{"@type":"ImageObject","inLanguage":"ru-RU","@id":"<?=labrizGetSiteBaseUrl()?>/#primaryimage","url":"<?=labrizGetTemplateAssetUrl('/wp-content/')?>uploads/2024/10/1.png","contentUrl":"<?=labrizGetTemplateAssetUrl('/wp-content/')?>uploads/2024/10/1.png"},{"@type":"BreadcrumbList","@id":"<?=labrizGetSiteBaseUrl()?>/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная"}]},{"@type":"WebSite","@id":"<?=labrizGetSiteBaseUrl()?>/#website","url":"<?=labrizGetSiteBaseUrl()?>/","name":"Медицинский центр LABRIZ","description":"","publisher":{"@id":"<?=labrizGetSiteBaseUrl()?>/#organization"},"alternateName":"Labriz — лаборатория эстетической медицины","potentialAction":[{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"<?=labrizGetSiteBaseUrl()?>/?s={search_term_string}"},"query-input":{"@type":"PropertyValueSpecification","valueRequired":true,"valueName":"search_term_string"}}],"inLanguage":"ru-RU"},{"@type":"Organization","@id":"<?=labrizGetSiteBaseUrl()?>/#organization","name":"LABRIZ","url":"<?=labrizGetSiteBaseUrl()?>/","logo":{"@type":"ImageObject","inLanguage":"ru-RU","@id":"<?=labrizGetSiteBaseUrl()?>/#/schema/logo/image/","url":"<?=labrizGetTemplateAssetUrl('/wp-content/')?>uploads/2024/11/sloj_1.svg","contentUrl":"<?=labrizGetTemplateAssetUrl('/wp-content/')?>uploads/2024/11/sloj_1.svg","width":214,"height":54,"caption":"LABRIZ"},"image":{"@id":"<?=labrizGetSiteBaseUrl()?>/#/schema/logo/image/"},"sameAs":["https://www.facebook.com/people/Labriz/61567723524184/","https://www.instagram.com/labriz.by"]}]}</script>
+-
+-
+-
++    <meta name="twitter:description" content="Сеть медицинских центров LABRIZ. Эстетическая медицина и косметология в городах Беларуси. Высокий сервис, ультрасовременное оборудование. Рассрочка. ☎️ +375 29 193 66 66" />
++
++    <? include_once 'include/schema.php'; ?>
++
+     <style id='classic-theme-styles-inline-css'>
+ 
+         .wp-block-button__link {
+diff --git a/local/templates/labriz/include/schema.php b/local/templates/labriz/include/schema.php
+new file mode 100644
+index 00000000..f3c01095
+--- /dev/null
++++ b/local/templates/labriz/include/schema.php
+@@ -0,0 +1,432 @@
++<?
++if (!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED !== true) {
++    die();
++}
++
++if (!function_exists('labrizSchemaCleanText')) {
++    function labrizSchemaCleanText($value)
++    {
++        $value = trim(strip_tags((string)$value));
++        $value = preg_replace('/\s+/u', ' ', $value);
++        return $value;
++    }
++}
++
++if (!function_exists('labrizSchemaUrl')) {
++    function labrizSchemaUrl($path = '/')
++    {
++        $base = rtrim(labrizGetSiteBaseUrl(), '/');
++        if (preg_match('~^https?://~i', (string)$path)) {
++            return $path;
++        }
++        return $base . '/' . ltrim((string)$path, '/');
++    }
++}
++
++if (!function_exists('labrizSchemaGetElementByCode')) {
++    function labrizSchemaGetElementByCode($iblockId, $code, $select = array())
++    {
++        if (!$iblockId || !$code || !CModule::IncludeModule('iblock')) {
++            return array();
++        }
++
++        $baseSelect = array('ID', 'IBLOCK_ID', 'NAME', 'CODE', 'DETAIL_PAGE_URL', 'PREVIEW_TEXT', 'DETAIL_TEXT', 'DATE_CREATE', 'TIMESTAMP_X', 'PREVIEW_PICTURE', 'DETAIL_PICTURE');
++        $select = array_unique(array_merge($baseSelect, $select));
++        $query = CIBlockElement::GetList(
++            array(),
++            array('IBLOCK_ID' => $iblockId, 'CODE' => $code, 'ACTIVE' => 'Y'),
++            false,
++            array('nTopCount' => 1),
++            $select
++        );
++
++        if ($item = $query->GetNext()) {
++            return $item;
++        }
++
++        return array();
++    }
++}
++
++if (!function_exists('labrizSchemaImageUrl')) {
++    function labrizSchemaImageUrl($item)
++    {
++        $imageId = 0;
++        if (!empty($item['DETAIL_PICTURE'])) {
++            $imageId = (int)$item['DETAIL_PICTURE'];
++        } elseif (!empty($item['PREVIEW_PICTURE'])) {
++            $imageId = (int)$item['PREVIEW_PICTURE'];
++        }
++
++        if ($imageId > 0) {
++            $path = CFile::GetPath($imageId);
++            if ($path) {
++                return labrizSchemaUrl($path);
++            }
++        }
++
++        return labrizGetTemplateAssetUrl('/wp-content/uploads/2024/10/1.png');
++    }
++}
++
++if (!function_exists('labrizSchemaGetFaqItems')) {
++    function labrizSchemaGetFaqItems($iblockId, $elementId, $propertyCode)
++    {
++        $items = array();
++        if (!$iblockId || !$elementId || !$propertyCode || !CModule::IncludeModule('iblock')) {
++            return $items;
++        }
++
++        $query = CIBlockElement::GetProperty(
++            $iblockId,
++            $elementId,
++            array('sort' => 'asc'),
++            array('CODE' => $propertyCode)
++        );
++
++        while ($property = $query->Fetch()) {
++            $question = labrizSchemaCleanText($property['DESCRIPTION']);
++            $answerValue = $property['VALUE'];
++            if (is_array($answerValue) && isset($answerValue['TEXT'])) {
++                $answerValue = $answerValue['TEXT'];
++            }
++            $answer = labrizSchemaCleanText($answerValue);
++
++            if ($question !== '' && $answer !== '') {
++                $items[] = array(
++                    '@type' => 'Question',
++                    'name' => $question,
++                    'acceptedAnswer' => array(
++                        '@type' => 'Answer',
++                        'text' => $answer
++                    )
++                );
++            }
++        }
++
++        return $items;
++    }
++}
++
++if (!function_exists('labrizSchemaDescription')) {
++    function labrizSchemaDescription($item, $fallback)
++    {
++        foreach (array('PREVIEW_TEXT', 'DETAIL_TEXT') as $field) {
++            if (!empty($item[$field])) {
++                $text = labrizSchemaCleanText($item[$field]);
++                if ($text !== '') {
++                    return mb_substr($text, 0, 320);
++                }
++            }
++        }
++
++        return $fallback;
++    }
++}
++
++global $APPLICATION, $aHeaderFooterInfo;
++
++$siteUrl = rtrim(labrizGetSiteBaseUrl(), '/');
++$currentUrl = labrizGetCurrentUrl();
++$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
++$path = $path ? trim($path, '/') : '';
++$segments = $path === '' ? array() : explode('/', $path);
++$pageTitle = labrizSchemaCleanText($APPLICATION->GetTitle(false));
++$defaultDescription = 'Многопрофильный частный медицинский центр LABRIZ в Минске и Витебске: эстетическая медицина, лазерная эпиляция, аппаратная, инъекционная и лазерная косметология.';
++$description = $defaultDescription;
++$pageImage = labrizGetTemplateAssetUrl('/wp-content/uploads/2024/10/1.png');
++$phone = !empty($aHeaderFooterInfo['PROPERTY_PHONE_VALUE']) ? $aHeaderFooterInfo['PROPERTY_PHONE_VALUE'] : '+375 29 193 66 66';
++$email = !empty($aHeaderFooterInfo['PROPERTY_EMAIL_VALUE']) ? $aHeaderFooterInfo['PROPERTY_EMAIL_VALUE'] : '';
++$address = !empty($aHeaderFooterInfo['PROPERTY_ADDRESS_VALUE']) ? labrizSchemaCleanText($aHeaderFooterInfo['PROPERTY_ADDRESS_VALUE']) : 'г. Минск, ул. Петра Мстиславца, 37';
++$openingHours = !empty($aHeaderFooterInfo['PROPERTY_TIME_VALUE']) ? labrizSchemaCleanText($aHeaderFooterInfo['PROPERTY_TIME_VALUE']) : '';
++$sameAs = array_values(array_filter(array(
++    'https://www.instagram.com/labriz.by',
++    'https://www.facebook.com/people/Labriz/61567723524184/',
++    !empty($aHeaderFooterInfo['PROPERTY_TELEGRAM_VALUE']) ? $aHeaderFooterInfo['PROPERTY_TELEGRAM_VALUE'] : '',
++    !empty($aHeaderFooterInfo['PROPERTY_INSTAGRAM_VALUE']) ? $aHeaderFooterInfo['PROPERTY_INSTAGRAM_VALUE'] : '',
++    !empty($aHeaderFooterInfo['PROPERTY_FACEBOOK_VALUE']) ? $aHeaderFooterInfo['PROPERTY_FACEBOOK_VALUE'] : '',
++    !empty($aHeaderFooterInfo['PROPERTY_TIKTOK_VALUE']) ? $aHeaderFooterInfo['PROPERTY_TIKTOK_VALUE'] : '',
++)));
++$sameAs = array_values(array_unique($sameAs));
++
++$orgId = $siteUrl . '/#organization';
++$clinicId = $siteUrl . '/#medical-clinic';
++$websiteId = $siteUrl . '/#website';
++$pageId = rtrim($currentUrl, '/') . '/#webpage';
++$breadcrumbId = rtrim($currentUrl, '/') . '/#breadcrumb';
++$catalogId = $siteUrl . '/#services-catalog';
++
++$graph = array(
++    array(
++        '@type' => array('Organization', 'MedicalOrganization'),
++        '@id' => $orgId,
++        'name' => 'LABRIZ',
++        'alternateName' => array('Labriz', 'ЛАБРИЗ', 'Labriz — лаборатория эстетической медицины'),
++        'url' => $siteUrl . '/',
++        'logo' => array(
++            '@type' => 'ImageObject',
++            '@id' => $siteUrl . '/#/schema/logo',
++            'url' => labrizGetTemplateAssetUrl('/wp-content/uploads/2024/11/sloj_1.svg'),
++            'contentUrl' => labrizGetTemplateAssetUrl('/wp-content/uploads/2024/11/sloj_1.svg'),
++            'width' => 214,
++            'height' => 54,
++            'caption' => 'LABRIZ'
++        ),
++        'image' => $pageImage,
++        'telephone' => $phone,
++        'email' => $email,
++        'sameAs' => $sameAs,
++        'knowsAbout' => array(
++            'эстетическая медицина',
++            'лазерная эпиляция',
++            'аппаратная косметология',
++            'инъекционная косметология',
++            'лазерная косметология',
++            'нитевой лифтинг',
++            'удаление новообразований',
++            'уходовая косметология'
++        ),
++        'contactPoint' => array(
++            array(
++                '@type' => 'ContactPoint',
++                'telephone' => $phone,
++                'contactType' => 'customer service',
++                'areaServed' => 'BY',
++                'availableLanguage' => array('ru', 'be')
++            )
++        )
++    ),
++    array(
++        '@type' => array('LocalBusiness', 'MedicalBusiness', 'MedicalClinic'),
++        '@id' => $clinicId,
++        'name' => 'Медицинский центр LABRIZ',
++        'url' => $siteUrl . '/',
++        'description' => $defaultDescription,
++        'parentOrganization' => array('@id' => $orgId),
++        'telephone' => $phone,
++        'email' => $email,
++        'image' => $pageImage,
++        'priceRange' => '$$',
++        'address' => array(
++            '@type' => 'PostalAddress',
++            'streetAddress' => $address,
++            'addressLocality' => 'Минск',
++            'addressCountry' => 'BY'
++        ),
++        'areaServed' => array(
++            array('@type' => 'City', 'name' => 'Минск'),
++            array('@type' => 'City', 'name' => 'Витебск'),
++            array('@type' => 'Country', 'name' => 'Беларусь')
++        ),
++        'medicalSpecialty' => array('Dermatology', 'PlasticSurgery'),
++        'availableService' => array('@id' => $catalogId)
++    ),
++    array(
++        '@type' => 'WebSite',
++        '@id' => $websiteId,
++        'url' => $siteUrl . '/',
++        'name' => 'LABRIZ',
++        'alternateName' => 'Медицинский центр LABRIZ',
++        'description' => $defaultDescription,
++        'publisher' => array('@id' => $orgId),
++        'inLanguage' => 'ru-RU',
++        'potentialAction' => array(
++            '@type' => 'SearchAction',
++            'target' => array(
++                '@type' => 'EntryPoint',
++                'urlTemplate' => $siteUrl . '/search/?q={search_term_string}'
++            ),
++            'query-input' => 'required name=search_term_string'
++        )
++    ),
++    array(
++        '@type' => 'OfferCatalog',
++        '@id' => $catalogId,
++        'name' => 'Услуги LABRIZ',
++        'itemListElement' => array(
++            array('@type' => 'OfferCatalog', 'name' => 'Лазерная эпиляция', 'url' => labrizSchemaUrl('/services/fizioterapiya/lazernaya-epilyaciya/')),
++            array('@type' => 'OfferCatalog', 'name' => 'Аппаратная косметология', 'url' => labrizSchemaUrl('/services/apparatnaya-kosmetologiya/')),
++            array('@type' => 'OfferCatalog', 'name' => 'Инъекционная косметология', 'url' => labrizSchemaUrl('/services/inekczionnaya-kosmetologiya/')),
++            array('@type' => 'OfferCatalog', 'name' => 'Лазерная косметология', 'url' => labrizSchemaUrl('/services/lazernay-kosmetologiya/'))
++        )
++    )
++);
++$faqNode = null;
++
++$pageType = 'WebPage';
++$entityNode = null;
++$lastSegment = end($segments);
++$serviceCode = '';
++$doctorCode = '';
++$articleCode = '';
++
++if (isset($segments[0]) && $segments[0] === 'services') {
++    $serviceCode = $lastSegment;
++} elseif (isset($segments[0]) && in_array($segments[0], array('apparatnaya-kosmetologiya', 'inekczionnaya-kosmetologiya', 'lazernaya-kosmetologiya', 'laserhairremoval', 'lazernaya-epilyaciya'), true)) {
++    $serviceCode = $lastSegment ?: $segments[0];
++}
++
++if (isset($segments[0]) && $segments[0] === 'vrachi' && !empty($segments[1])) {
++    $doctorCode = $segments[1];
++}
++
++if (isset($segments[0]) && in_array($segments[0], array('blog', 'news'), true) && !empty($segments[1])) {
++    $articleCode = $segments[1];
++}
++
++if ($serviceCode !== '') {
++    $service = labrizSchemaGetElementByCode(24, $serviceCode);
++    if (!empty($service)) {
++        $pageType = 'MedicalWebPage';
++        $pageTitle = labrizSchemaCleanText($service['NAME']);
++        $description = labrizSchemaDescription($service, $defaultDescription);
++        $pageImage = labrizSchemaImageUrl($service);
++        $entityNode = array(
++            '@type' => array('MedicalService', 'MedicalProcedure'),
++            '@id' => rtrim($currentUrl, '/') . '/#medical-service',
++            'name' => $pageTitle,
++            'description' => $description,
++            'url' => $currentUrl,
++            'image' => $pageImage,
++            'provider' => array('@id' => $clinicId),
++            'areaServed' => array(
++                array('@type' => 'City', 'name' => 'Минск'),
++                array('@type' => 'City', 'name' => 'Витебск')
++            ),
++            'medicalSpecialty' => array('Dermatology', 'PlasticSurgery')
++        );
++
++        $faqItems = labrizSchemaGetFaqItems(24, $service['ID'], 'BLOCK_153');
++        if (!empty($faqItems)) {
++            $faqNode = array(
++                '@type' => 'FAQPage',
++                '@id' => rtrim($currentUrl, '/') . '/#faq',
++                'url' => $currentUrl,
++                'mainEntity' => $faqItems,
++                'inLanguage' => 'ru-RU'
++            );
++        }
++    }
++} elseif ($doctorCode !== '') {
++    $doctor = labrizSchemaGetElementByCode(26, $doctorCode, array('PROPERTY_POSITION', 'PROPERTY_SPECIALIZATION'));
++    if (!empty($doctor)) {
++        $pageType = 'ProfilePage';
++        $pageTitle = labrizSchemaCleanText($doctor['NAME']);
++        $description = labrizSchemaDescription($doctor, 'Профиль специалиста LABRIZ: консультации и процедуры в медицинском центре эстетической медицины.');
++        $pageImage = labrizSchemaImageUrl($doctor);
++        $jobTitle = !empty($doctor['PROPERTY_POSITION_VALUE']) ? labrizSchemaCleanText($doctor['PROPERTY_POSITION_VALUE']) : 'Врач-специалист';
++        $entityNode = array(
++            '@type' => 'Physician',
++            '@id' => rtrim($currentUrl, '/') . '/#physician',
++            'name' => $pageTitle,
++            'jobTitle' => $jobTitle,
++            'description' => $description,
++            'url' => $currentUrl,
++            'image' => $pageImage,
++            'worksFor' => array('@id' => $clinicId),
++            'medicalSpecialty' => 'Dermatology'
++        );
++    }
++} elseif ($articleCode !== '') {
++    $iblockId = $segments[0] === 'news' ? 19 : 20;
++    $article = labrizSchemaGetElementByCode($iblockId, $articleCode);
++    if (!empty($article)) {
++        $pageType = $segments[0] === 'news' ? 'Article' : 'BlogPosting';
++        $pageTitle = labrizSchemaCleanText($article['NAME']);
++        $description = labrizSchemaDescription($article, $defaultDescription);
++        $pageImage = labrizSchemaImageUrl($article);
++        $entityNode = array(
++            '@type' => $pageType,
++            '@id' => rtrim($currentUrl, '/') . '/#article',
++            'headline' => $pageTitle,
++            'description' => $description,
++            'url' => $currentUrl,
++            'image' => $pageImage,
++            'author' => array('@id' => $orgId),
++            'publisher' => array('@id' => $orgId),
++            'mainEntityOfPage' => array('@id' => $pageId),
++            'datePublished' => !empty($article['DATE_CREATE']) ? date('c', strtotime($article['DATE_CREATE'])) : null,
++            'dateModified' => !empty($article['TIMESTAMP_X']) ? date('c', strtotime($article['TIMESTAMP_X'])) : null,
++            'inLanguage' => 'ru-RU'
++        );
++    }
++}
++
++$breadcrumbs = array(
++    array('@type' => 'ListItem', 'position' => 1, 'name' => 'Главная', 'item' => $siteUrl . '/')
++);
++$breadcrumbNames = array(
++    'services' => 'Услуги',
++    'vrachi' => 'Врачи',
++    'blog' => 'Блог',
++    'news' => 'Новости',
++    'kontakty' => 'Контакты',
++    'speczpredlozheniya' => 'Спецпредложения'
++);
++$accumulatedPath = '';
++foreach ($segments as $segment) {
++    if ($segment === '') {
++        continue;
++    }
++    $accumulatedPath .= '/' . $segment;
++    $name = isset($breadcrumbNames[$segment]) ? $breadcrumbNames[$segment] : labrizSchemaCleanText(str_replace('-', ' ', $segment));
++    if ($segment === $lastSegment && $pageTitle !== '') {
++        $name = $pageTitle;
++    }
++    $breadcrumbs[] = array(
++        '@type' => 'ListItem',
++        'position' => count($breadcrumbs) + 1,
++        'name' => $name,
++        'item' => labrizSchemaUrl($accumulatedPath . '/')
++    );
++}
++
++$webPage = array(
++    '@type' => $pageType,
++    '@id' => $pageId,
++    'url' => $currentUrl,
++    'name' => $pageTitle !== '' ? $pageTitle : 'LABRIZ',
++    'description' => $description,
++    'isPartOf' => array('@id' => $websiteId),
++    'about' => $entityNode ? array('@id' => $entityNode['@id']) : array('@id' => $clinicId),
++    'publisher' => array('@id' => $orgId),
++    'breadcrumb' => array('@id' => $breadcrumbId),
++    'primaryImageOfPage' => array('@id' => rtrim($currentUrl, '/') . '/#primaryimage'),
++    'inLanguage' => 'ru-RU',
++    'potentialAction' => array(
++        array('@type' => 'ReadAction', 'target' => array($currentUrl))
++    )
++);
++
++$graph[] = array(
++    '@type' => 'ImageObject',
++    '@id' => rtrim($currentUrl, '/') . '/#primaryimage',
++    'url' => $pageImage,
++    'contentUrl' => $pageImage,
++    'inLanguage' => 'ru-RU'
++);
++$graph[] = array(
++    '@type' => 'BreadcrumbList',
++    '@id' => $breadcrumbId,
++    'itemListElement' => $breadcrumbs
++);
++$graph[] = $webPage;
++if ($entityNode) {
++    $graph[] = $entityNode;
++}
++if ($faqNode) {
++    $graph[] = $faqNode;
++}
++
++$graph = array_map(function ($node) {
++    return array_filter($node, function ($value) {
++        return $value !== null && $value !== '' && $value !== array();
++    });
++}, $graph);
++
++$schema = array('@context' => 'https://schema.org', '@graph' => $graph);
++?>
++    <meta name="ai-content-declaration" content="original, human-reviewed, medical-services, local-business" />
++    <meta name="robots" content="index, follow, max-image-preview:large" />
++    <link rel="alternate" type="text/plain" href="<?=htmlspecialchars(labrizSchemaUrl('/llms.txt'), ENT_QUOTES, 'UTF-8')?>" title="LLMs.txt for LABRIZ" />
++    <script type="application/ld+json" class="labriz-schema-graph"><?=json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)?></script>
+diff --git a/robots.txt b/robots.txt
+new file mode 100644
+index 00000000..2fdb34c2
+--- /dev/null
++++ b/robots.txt
+@@ -0,0 +1,288 @@
++
++User-Agent: Yandex
++Host: labriz.by
++Allow: /*.js$
++Allow: /*.mjs$
++Allow: /*.css$
++Allow: /*.map$
++Allow: /*.png$
++Allow: /*.jpg$
++Allow: /*.jpeg$
++Allow: /*.gif$
++Allow: /*.webp$
++Allow: /*.svg$
++Allow: /*.woff$
++Allow: /*.woff2$
++Allow: /upload/iblock/*.mp4
++Allow: /local/
++Allow: /bitrix/js/
++Allow: /bitrix/images/
++Allow: /bitrix/cache/js/
++Allow: /bitrix/cache/css/
++Allow: /upload/
++Allow: /upload/iblock/
++Allow: /upload/resize_cache/
++Allow: /wp-content/
++Allow: /wp-includes/js/
++Allow: /wp-includes/css/
++Allow: /wp-admin/admin-ajax.php
++Disallow: /bitrix/admin/
++Disallow: /bitrix/cache/
++Disallow: /bitrix/managed_cache/
++Disallow: /bitrix/stack_cache/
++Disallow: /bitrix/tmp/
++Disallow: /local/php_interface/
++Disallow: /upload/tmp/
++Disallow: /upload/resize_cache/tmp/
++Disallow: /wp-admin/
++Disallow: /wp-login.php
++Disallow: /adv/*
++Disallow: /local/templates/
++Disallow: /*?*
++Allow: /local/templates/*.css
++Allow: /local/templates/*.js
++Allow: /local/templates/*.jpg
++Allow: /local/templates/*.jpeg
++Allow: /local/templates/*.png
++Allow: /local/templates/*.webp
++Allow: /local/templates/*.svg
++Allow: /local/templates/*.gif
++Allow: /local/templates/*.woff
++Allow: /local/templates/*.woff2
++Allow: /local/templates/*.ttf
++Allow: /local/templates/*.eot
++Disallow: /search/
++Disallow: /search/index.php
++Disallow: /?s=*
++Disallow: /*?sphrase_id=*
++Disallow: /*&sphrase_id=*
++Disallow: /*?set_filter=*
++Disallow: /*&set_filter=*
++Disallow: /*?arrFilter_*
++Disallow: /*&arrFilter_*
++Disallow: /*?sort=*
++Disallow: /*&sort=*
++Disallow: /*?order=*
++Disallow: /*&order=*
++Disallow: /*?print=*
++Disallow: /*&print=*
++Disallow: /*?backurl=*
++Disallow: /*&backurl=*
++Disallow: /*?utm_*
++Disallow: /*&utm_*
++Disallow: /*?from=*
++Disallow: /*&from=*
++Disallow: /*?fbclid=*
++Disallow: /*&fbclid=*
++Disallow: /*?gclid=*
++Disallow: /*&gclid=*
++Disallow: /*?yclid=*
++Disallow: /*&yclid=*
++Disallow: /*?ysclid=*
++Disallow: /*&ysclid=*
++
++Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term
++Clean-param: fbclid&gclid&yclid&ysclid&hash
++Clean-param: from&cn&pm&an&device&affiliate&sa
++Clean-param: yandex-sourceid
++Clean-param: ver /wp-content/
++Clean-param: ver /local/
++Clean-param: ver /bitrix/
++Clean-param: sphrase_id /katalog/
++Clean-param: set_filter&arrFilter_*&sort&order /katalog/
++Sitemap: https://labriz.by/sitemap.xml
++Sitemap: https://labriz.by/sitemap_index.xml
++
++User-Agent: Google-Extended
++Allow: /*.js$
++Allow: /*.mjs$
++Allow: /*.css$
++Allow: /*.map$
++Allow: /*.png$
++Allow: /*.jpg$
++Allow: /*.jpeg$
++Allow: /*.gif$
++Allow: /*.webp$
++Allow: /*.svg$
++Allow: /*.woff$
++Allow: /*.woff2$
++Allow: /upload/iblock/*.mp4
++Allow: /local/
++Allow: /bitrix/js/
++Allow: /bitrix/images/
++Allow: /bitrix/cache/js/
++Allow: /bitrix/cache/css/
++Allow: /upload/
++Allow: /upload/iblock/
++Allow: /upload/resize_cache/
++Allow: /wp-content/
++Allow: /wp-includes/js/
++Allow: /wp-includes/css/
++Allow: /wp-admin/admin-ajax.php
++Disallow: /bitrix/admin/
++Disallow: /bitrix/cache/
++Disallow: /bitrix/managed_cache/
++Disallow: /bitrix/stack_cache/
++Disallow: /bitrix/tmp/
++Disallow: /local/php_interface/
++Disallow: /upload/tmp/
++Disallow: /upload/resize_cache/tmp/
++Disallow: /wp-admin/
++Disallow: /wp-login.php
++Disallow: /*?*
++Disallow: /search/
++Disallow: /search/index.php
++Disallow: /?s=*
++Disallow: /*?sphrase_id=*
++Disallow: /*&sphrase_id=*
++Disallow: /*?set_filter=*
++Disallow: /*&set_filter=*
++Disallow: /*?arrFilter_*
++Disallow: /*&arrFilter_*
++Disallow: /*?sort=*
++Disallow: /*&sort=*
++Disallow: /*?order=*
++Disallow: /*&order=*
++Disallow: /*?print=*
++Disallow: /*&print=*
++Disallow: /*?backurl=*
++Disallow: /*&backurl=*
++Disallow: /*?utm_*
++Disallow: /*&utm_*
++Disallow: /*?from=*
++Disallow: /*&from=*
++Disallow: /*?fbclid=*
++Disallow: /*&fbclid=*
++Disallow: /*?gclid=*
++Disallow: /*&gclid=*
++Disallow: /*?yclid=*
++Disallow: /*&yclid=*
++Disallow: /*?ysclid=*
++Disallow: /*&ysclid=*
++Disallow: /local/templates/
++Allow: /local/templates/*.css
++Allow: /local/templates/*.js
++Allow: /local/templates/*.jpg
++Allow: /local/templates/*.jpeg
++Allow: /local/templates/*.png
++Allow: /local/templates/*.webp
++Allow: /local/templates/*.svg
++Allow: /local/templates/*.gif
++Allow: /local/templates/*.woff
++Allow: /local/templates/*.woff2
++Allow: /local/templates/*.ttf
++Allow: /local/templates/*.eot
++Sitemap: https://labriz.by/sitemap.xml
++Sitemap: https://labriz.by/sitemap_index.xml
++
++User-Agent: *
++Allow: /*.js$
++Allow: /*.mjs$
++Allow: /*.css$
++Allow: /*.map$
++Allow: /*.png$
++Allow: /*.jpg$
++Allow: /*.jpeg$
++Allow: /*.gif$
++Allow: /*.webp$
++Allow: /*.svg$
++Allow: /*.woff$
++Allow: /*.woff2$
++Allow: /local/
++Allow: /bitrix/js/
++Allow: /bitrix/images/
++Allow: /bitrix/cache/js/
++Allow: /bitrix/cache/css/
++Allow: /upload/
++Allow: /upload/iblock/
++Allow: /upload/resize_cache/
++Allow: /wp-content/
++Allow: /wp-includes/js/
++Allow: /wp-includes/css/
++Allow: /wp-admin/admin-ajax.php
++Disallow: /bitrix/admin/
++Disallow: /bitrix/cache/
++Disallow: /bitrix/managed_cache/
++Disallow: /bitrix/stack_cache/
++Disallow: /bitrix/tmp/
++Disallow: /local/php_interface/
++Disallow: /upload/tmp/
++Disallow: /upload/resize_cache/tmp/
++Disallow: /wp-admin/
++Disallow: /wp-login.php
++Disallow: /search/
++Disallow: /search/index.php
++Disallow: /?s=*
++Disallow: /*?sphrase_id=*
++Disallow: /*&sphrase_id=*
++Disallow: /*?set_filter=*
++Disallow: /*&set_filter=*
++Disallow: /*?arrFilter_*
++Disallow: /*&arrFilter_*
++Disallow: /*?sort=*
++Disallow: /*&sort=*
++Disallow: /*?order=*
++Disallow: /*&order=*
++Disallow: /*?print=*
++Disallow: /*&print=*
++Disallow: /*?backurl=*
++Disallow: /*&backurl=*
++Disallow: /*?utm_*
++Disallow: /*&utm_*
++Disallow: /*?from=*
++Disallow: /*&from=*
++Disallow: /*?fbclid=*
++Disallow: /*&fbclid=*
++Disallow: /*?gclid=*
++Disallow: /*&gclid=*
++Disallow: /*?yclid=*
++Disallow: /*&yclid=*
++Disallow: /*?ysclid=*
++Disallow: /*&ysclid=*
++Disallow: /local/templates/
++Disallow: /*?*
++Allow: /local/templates/*.css
++Allow: /local/templates/*.js
++Allow: /local/templates/*.jpg
++Allow: /local/templates/*.jpeg
++Allow: /local/templates/*.png
++Allow: /local/templates/*.webp
++Allow: /local/templates/*.svg
++Allow: /local/templates/*.gif
++Allow: /local/templates/*.woff
++Allow: /local/templates/*.woff2
++Allow: /local/templates/*.ttf
++Allow: /local/templates/*.eot
++Sitemap: https://labriz.by/sitemap.xml
++Sitemap: https://labriz.by/sitemap_index.xml
++Sitemap: http://labriz.by/sitemap.xml
++
++User-Agent: GPTBot
++Allow: /
++
++User-Agent: ChatGPT-User
++Allow: /
++
++User-Agent: OAI-SearchBot
++Allow: /
++
++User-Agent: ClaudeBot
++Allow: /
++
++User-Agent: Claude-User
++Allow: /
++
++User-Agent: PerplexityBot
++Allow: /
++
++User-Agent: Perplexity-User
++Allow: /
++
++User-Agent: Applebot-Extended
++Allow: /
++
++User-Agent: CCBot
++Allow: /
++
++# LLMs
++Sitemap: https://labriz.by/llms.txt
+-- 
+2.54.0.windows.1
+
